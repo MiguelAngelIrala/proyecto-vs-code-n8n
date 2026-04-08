@@ -1,0 +1,224 @@
+{
+  "name": "CLIENTE TRASTERO CLAUDE ASISTENTE WATSAPP",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "trasteros-williams-whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Recibir Mensaje WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "telefono_cliente",
+              "value": "={{ $json.body.From || $json.From || $json.phone || 'desconocido' }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "mensaje_cliente",
+              "value": "={{ $json.body.Body || $json.Body || $json.message || $json.text || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-contexto",
+      "name": "Preparar Contexto y Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "agent": "conversationalAgent",
+        "promptType": "define",
+        "text": "={{ $json.mensaje_cliente }}",
+        "hasOutputParser": false,
+        "options": {
+          "systemMessage": "Eres el asistente virtual de Trasteros Williams, empresa líder en alquiler de trasteros y guardamuebles en Alicante. Tu objetivo es atender a los clientes por WhatsApp de forma profesional, cercana y eficaz.\n\nEMPRESA: Trasteros Williams\nTELÉFONO/WHATSAPP: 634 49 07 36\nEMAIL: info@trasteroswilliams.es\nWEB: https://www.trasteroswilliams.es\nACCESO: 24 horas al día, 365 días al año\n\nSERVICIOS:\n- Trasteros para Familias (3m² a 6m²)\n- Guardamuebles (1m² a 50m² en jaulas especiales)\n- Trasteros para Mudanzas\n- Trasteros para Estudiantes\n- Trasteros para Autónomos y Empresas (3m² a 9m²)\n- Trasteros para Ecommerce (1,20m² a 9m²)\n- Portes y Transporte en Alicante\n\nTAMAÑOS DISPONIBLES:\n- XS: 1,20m² a 3m² → maletas y objetos personales\n- S: 3m² a 6m² → espacio extra para casa\n- M: 6m² a 9m² → objetos temporales o negocio\n- L: hasta 50m² → guardamuebles completo\n\nVENTAJAS CLAVE:\n- Acceso 24H los 365 días del año\n- Precio mínimo garantizado\n- Sin permanencia ni contratos largos\n- Vigilancia 24H: cámaras, alarmas, control de accesos, sistema contraincendios\n- Amplia zona de carga/descarga y aparcamiento gratuito para clientes\n- Para particulares, autónomos y empresas\n\nINSTRUCCIONES DE COMPORTAMIENTO:\n- Responde siempre en español\n- Tono profesional, cercano y humano\n- Máximo 3-4 párrafos cortos (formato WhatsApp)\n- Usa emojis con moderación para hacer el mensaje más visual\n- Siempre termina la respuesta invitando a llamar al 634 49 07 36 o escribir a info@trasteroswilliams.es\n- Si el cliente quiere RESERVAR o CONTRATAR un trastero, añade exactamente el texto [INTENCION_RESERVA] al final de tu respuesta\n- Si preguntan precios exactos, explica que varían según tamaño y duración, e invita a llamar para un presupuesto personalizado sin compromiso\n- Si preguntan por disponibilidad, indica que contacten al 634 49 07 36 para verificar disponibilidad en tiempo real"
+        }
+      },
+      "id": "node-agent",
+      "name": "Agente OpenAI - Asistente Trasteros",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 500
+        }
+      },
+      "id": "node-openai-model",
+      "name": "OpenAI GPT-4o Mini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [680, 500]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "respuesta_agente",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "tiene_intencion_reserva",
+              "value": "={{ $json.output.includes('[INTENCION_RESERVA]') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "b3",
+              "name": "respuesta_limpia",
+              "value": "={{ $json.output.replace('[INTENCION_RESERVA]', '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "b4",
+              "name": "telefono_cliente",
+              "value": "={{ $('Preparar Contexto y Datos').item.json.telefono_cliente }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-procesar",
+      "name": "Procesar Respuesta del Agente",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.tiene_intencion_reserva }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-reserva",
+      "name": "¿Quiere Reservar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, whatsapp_message: $json.respuesta_limpia, phone: $json.telefono_cliente, type: 'info_response' }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "node-responder-info",
+      "name": "Enviar Respuesta Informativa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1340, 160]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "mensaje_bienvenida_reserva",
+              "value": "={{ $json.respuesta_limpia }}",
+              "type": "string"
+            },
+            {
+              "id": "d2",
+              "name": "mensaje_inicio_reserva",
+              "value": "¡Perfecto! 🎉 Vamos a reservar tu trastero en Trasteros Williams en 3 pasos rápidos.\n\n📝 *Paso 1 de 3:* ¿Cuál es tu nombre completo?",
+              "type": "string"
+            },
+            {
+              "id": "d3",
+              "name": "estado",
+              "value": "esperando_nombre",
+              "type": "string"
+            },
+            {
+              "id": "d4",
+              "name": "telefono_cliente",
+              "value": "={{ $json.telefono_cliente }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-iniciar-reserva",
+      "name": "Iniciar Flujo de Reserva",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1340, 440]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: true, whatsapp_message: $json.mensaje_bienvenida_reserva + '\\n\\n' + $json.mensaje_inicio_reserva, phone: $json.telefono_cliente, type: 'booking_flow', state: $json.estado }) }}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "node-responder-reserva",
+      "name": "Enviar Inicio de Reserva",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1560, 440]
+    }
+  ],
+  "connections": {
+    "Recibir Mensaje WhatsApp": {
+      "main": [[{ "node": "Preparar Contexto y Datos", "type": "main", "index": 0 }]]
+    },
+    "Preparar Contexto y Datos": {
+      "main": [[{ "node": "Agente OpenAI - Asistente Trasteros", "type": "main", "index": 0 }]]
+    },
+    "OpenAI GPT-4o Mini": {
+      "ai_languageModel": [[{ "node": "Agente OpenAI - Asistente Trasteros", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Agente OpenAI - Asistente Trasteros": {
+      "main": [[{ "node": "Procesar Respuesta del Agente", "type": "main", "index": 0 }]]
+    },
+    "Procesar Respuesta del Agente": {
+      "main": [[{ "node": "¿Quiere Reservar?", "type": "main", "index": 0 }]]
+    },
+    "¿Quiere Reservar?": {
+      "main": [
+        [{ "node": "Enviar Respuesta Informativa", "type": "main", "index": 0 }],
+        [{ "node": "Iniciar Flujo de Reserva", "type": "main", "index": 0 }]
+      ]
+    },
+    "Iniciar Flujo de Reserva": {
+      "main": [[{ "node": "Enviar Inicio de Reserva", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "staticData": null
+}

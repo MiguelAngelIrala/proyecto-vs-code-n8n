@@ -1,0 +1,18 @@
+# Archivos con API keys y secretos - NUNCA subir a GitHub
+.claude/settings.local.json
+Hola Mundo/.claude/settings.local.json
+Hola Mundo/.mcp.json
+*.env
+.env*
+
+# Carpetas de dependencias de Node
+node_modules/
+Hola Mundo/node_modules/
+
+# Carpetas de repos clonados (n8n-mcp y n8n-skills son proyectos externos)
+Hola Mundo/n8n-mcp/
+Hola Mundo/n8n-skills/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db

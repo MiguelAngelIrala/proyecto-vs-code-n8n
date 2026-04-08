@@ -1,0 +1,13 @@
+{
+  "enableAllProjectMcpServers": true,
+  "mcpServers": {
+    "n8n": {
+      "command": "node",
+      "args": ["C:/Users/Miku/Desktop/Proyecto VS Code/Hola Mundo/n8n-mcp/dist/index.js"],
+      "env": {
+        "N8N_URL": "https://diviusual-project-practica-n8n.q6dvfw.easypanel.host",
+        "N8N_API_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0NjIyMDY3NC1jZmE0LTRlYWYtOTExMC1hNzg3OWQ5MTgzNGMiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiNGYxNDk1MDQtZWFmMy00NTJkLWFmNjUtOTAwMjI1NjQ2NzQ1IiwiaWF0IjoxNzc1MzI4OTk0LCJleHAiOjE3ODMwNTEyMDB9.nT4CzW6TISD_EW2NDH2x42ZkWvY_TEBl6Z5oMMRAHBA"
+      }
+    }
+  }
+}
